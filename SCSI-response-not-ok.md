@@ -29,9 +29,9 @@ Certain `USB-SATA-bridge` chipsets do not properly pass `SAT` commands on to the
     |__ Port 1: Dev 2, If 0, Class=Hub, Driver=hub/4p, 480M
 ```
 
-# How to solve it
+# How to temporary solve it
 
-There are two approaches to get it to work with one of these devices, both involving setting a "quirks" flag for the device in question.
+There are two approaches to get it to work with one of these devices, both involving setting a "quirks" flag for the device in question. A quirk set in this manner will automatically get cleared the next time the system is rebooted. Follow [this guide](https://www.smartmontools.org/wiki/SAT-with-UAS-Linux#PermanentFlagSettings) if you want a permanent solution.
 
 First of all you have to find out `idVendor` and `idProduct` for the device.
 
@@ -43,7 +43,7 @@ Bus 001 Device 002: ID 2109:3431 VIA Labs, Inc. Hub
 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
 ```
 
-If you are not sure which one is the disk, you can disconnect it and run `lsusb` again.
+Then unmount/unplug the device and run `lsusb` again. The missing entry is your device.
 In the case above `idVendor` is 2109 and `idProduct` is 0711.
 
 * If you don't care about the performance improvements the come from using `UAS` mode, you can simply use the `IGNORE_UAS` flag to tell Linux to stick with the usb-storage mode instead, by using the `u` flag on the usb-storage.quirks setting.
@@ -57,6 +57,8 @@ Add to `/sys/module/usb_storage/parameters/quirks`:
 ```
 2109:0711:
 ```
+
+Finally you can mount/plug the device again.
 
 # Reference
 
